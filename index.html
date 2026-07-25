@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Convite para Poliana 🚑🌌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void: #050414;
+    --void-2: #0a0824;
+    --nebula-purple: #4b2e83;
+    --nebula-pink: #ff5da2;
+    --ekg-red: #ff3b5c;
+    --star-cyan: #6ee7ff;
+    --gold: #ffd166;
+    --text: #f4f0ff;
+    --text-dim: #a79fcf;
+    --glass: rgba(255,255,255,0.05);
+    --glass-border: rgba(255,255,255,0.12);
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+
+  html,body{
+    margin:0; padding:0; width:100%; min-height:100%;
+    background: radial-gradient(ellipse 120% 80% at 50% -10%, var(--nebula-purple) 0%, var(--void-2) 45%, var(--void) 100%);
+    color: var(--text);
+    font-family: 'Manrope', system-ui, sans-serif;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+  }
+
+  canvas#stars{
+    position: fixed; inset:0; z-index:0; pointer-events:none;
+  }
+
+  .blob{
+    position:fixed; border-radius:50%; filter: blur(60px); opacity:.35; mix-blend-mode: screen; z-index:0; pointer-events:none;
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .blob.b1{ width:60vw; height:60vw; top:-15vw; left:-20vw; background: var(--nebula-pink);}
+  .blob.b2{ width:70vw; height:70vw; bottom:-25vw; right:-25vw; background: var(--star-cyan); animation-duration: 22s; animation-delay: -6s;}
+
+  @keyframes drift{
+    0%{ transform: translate(0,0) scale(1); }
+    100%{ transform: translate(4vw,-4vw) scale(1.08); }
+  }
+
+  .app{
+    position: relative; z-index:2;
+    min-height: 100dvh;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    max-width: 480px; margin: 0 auto;
+  }
+
+  /* ---------- EKG STRIP ---------- */
+  .vitals{
+    width:100%;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 10px 14px;
+    display:flex; align-items:center; gap:10px;
+    backdrop-filter: blur(6px);
+    margin-bottom: 18px;
+  }
+  .vitals .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-dim); letter-spacing:.06em;
+    display:flex; flex-direction:column; gap:2px; white-space:nowrap;
+  }
+  .vitals .label b{ color: var(--ekg-red); font-size:15px; font-family:'JetBrains Mono', monospace;}
+  .ekg-wrap{ flex:1; height:34px; overflow:hidden; position:relative; }
+  .ekg-wrap svg{ position:absolute; top:0; left:0; height:100%; width:200%; }
+  .ekg-line{
+    fill:none; stroke: var(--ekg-red); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round;
+    filter: drop-shadow(0 0 4px var(--ekg-red));
+    animation: scrollLine 2.2s linear infinite;
+  }
+  @keyframes scrollLine{
+    from{ transform: translateX(0); }
+    to{ transform: translateX(-50%); }
+  }
+
+  /* ---------- CARD ---------- */
+  .card{
+    width:100%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border:1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 28px 22px 24px;
+    text-align:center;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+    animation: cardIn .8s cubic-bezier(.2,.9,.25,1) both;
+  }
+  @keyframes cardIn{
+    from{ opacity:0; transform: translateY(24px) scale(.97);}
+    to{ opacity:1; transform: translateY(0) scale(1);}
+  }
+  .card.shake{ animation: shake .35s ease; }
+  @keyframes shake{
+    0%,100%{ transform: translateX(0); }
+    20%{ transform: translateX(-6px) rotate(-.5deg); }
+    40%{ transform: translateX(6px) rotate(.5deg); }
+    60%{ transform: translateX(-4px); }
+    80%{ transform: translateX(4px); }
+  }
+
+  .badges{ display:flex; justify-content:center; gap:10px; margin-bottom: 16px;}
+  .badge{
+    font-size:22px; width:44px; height:44px; border-radius:50%;
+    background: rgba(255,255,255,.06); border:1px solid var(--glass-border);
+    display:flex; align-items:center; justify-content:center;
+    animation: floaty 3.2s ease-in-out infinite;
+  }
+  .badge:nth-child(2){ animation-delay: -1.6s; }
+  @keyframes floaty{
+    0%,100%{ transform: translateY(0);}
+    50%{ transform: translateY(-6px);}
+  }
+
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size: clamp(22px, 6.5vw, 30px);
+    line-height:1.25;
+    margin: 0 0 10px;
+    background: linear-gradient(90deg, var(--text) 30%, var(--star-cyan));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  h1 .name{
+    background: linear-gradient(90deg, var(--gold), var(--nebula-pink));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  p.subtitle{
+    font-size: 14.5px; color: var(--text-dim); line-height:1.6;
+    margin: 0 0 26px; padding: 0 4px;
+  }
+  p.subtitle b{ color: var(--star-cyan); font-weight:600; }
+
+  /* ---------- BUTTONS ---------- */
+  .buttons{
+    position: relative;
+    display:flex; flex-direction:column; align-items:center; gap:14px;
+    min-height: 190px;
+    justify-content:flex-start;
+    padding-top: 4px;
+  }
+
+  .btn{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:16px;
+    border:none; border-radius: 999px;
+    padding: 15px 30px;
+    cursor:pointer;
+    touch-action: manipulation;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+
+  #btnSim{
+    background: linear-gradient(90deg, var(--gold), #ff9a5a);
+    color:#241200;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(255,209,102,.35);
+    animation: pulseSim 2s ease-in-out infinite;
+    position: relative; z-index:3;
+  }
+  @keyframes pulseSim{
+    0%,100%{ transform: scale(1); box-shadow: 0 10px 30px rgba(255,209,102,.35); }
+    50%{ transform: scale(1.035); box-shadow: 0 14px 38px rgba(255,209,102,.55); }
+  }
+
+  #btnNao{
+    background: transparent;
+    color: var(--text-dim);
+    border: 1.5px solid var(--glass-border);
+    padding: 12px 26px;
+    font-size:14.5px;
+    position: absolute;
+    top: 62px;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: top .28s cubic-bezier(.2,.8,.3,1.4), left .28s cubic-bezier(.2,.8,.3,1.4);
+    z-index:2;
+    white-space:nowrap;
+  }
+  #btnNao:active{ transform: scale(.97) translateX(-50%); }
+
+  .message{
+    min-height: 22px;
+    font-size: 13.5px;
+    color: var(--nebula-pink);
+    font-weight:600;
+    margin-top: 4px;
+    opacity:0;
+    transform: translateY(4px);
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .message.show{ opacity:1; transform: translateY(0); }
+
+  footer{
+    margin-top: 22px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: rgba(255,255,255,.28);
+    text-align:center;
+  }
+
+  /* ---------- CELEBRATION OVERLAY ---------- */
+  .celebration{
+    position: fixed; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(ellipse at 50% 30%, rgba(75,46,131,.9), rgba(5,4,20,.97));
+    padding: 20px;
+    opacity:0; pointer-events:none;
+    transition: opacity .5s ease;
+  }
+  .celebration.active{ opacity:1; pointer-events:auto; }
+  canvas#confetti{ position:fixed; inset:0; z-index:51; pointer-events:none; }
+
+  .membership{
+    position:relative; z-index:52;
+    width:100%; max-width: 360px;
+    background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 22px;
+    padding: 28px 22px;
+    text-align:center;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+    animation: popIn .6s cubic-bezier(.2,.9,.2,1.3) both;
+  }
+  @keyframes popIn{
+    from{ opacity:0; transform: scale(.7) translateY(30px); }
+    to{ opacity:1; transform: scale(1) translateY(0); }
+  }
+
+  .plus-badge{
+    display:inline-block;
+    font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:12px;
+    letter-spacing:.08em;
+    color:#241200;
+    background: linear-gradient(90deg, var(--gold), var(--nebula-pink));
+    padding: 6px 16px; border-radius:999px; margin-bottom:14px;
+  }
+  .membership h2{
+    font-family:'Space Grotesk', sans-serif; font-size: clamp(20px,6vw,26px);
+    margin: 0 0 6px; color: var(--text);
+  }
+  .membership p{ font-size:13.5px; color:var(--text-dim); line-height:1.65; margin: 0 0 18px;}
+  .card-id{
+    font-family:'JetBrains Mono', monospace; font-size:11px; color: var(--star-cyan);
+    border-top: 1px dashed rgba(255,255,255,.2); padding-top:14px; margin-top: 4px;
+    display:flex; flex-direction:column; gap:4px; text-align:left;
+  }
+  .card-id span b{ color: var(--text); }
+
+  .sound-toggle{
+    margin-top:18px;
+    background: rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.18);
+    color: var(--text);
+    font-family:'Manrope', sans-serif; font-size:13px; font-weight:600;
+    border-radius:999px; padding:10px 20px; cursor:pointer;
+  }
+
+  .yt-hidden{ position:fixed; width:1px; height:1px; opacity:0; pointer-events:none; bottom:0; right:0; }
+
+  .hidden{ display:none !important; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+
+<div class="app">
+
+  <div class="vitals">
+    <div class="label">SINAIS VITAIS<b id="bpm">72 BPM</b></div>
+    <div class="ekg-wrap">
+      <svg viewBox="0 0 600 60" preserveAspectRatio="none">
+        <path class="ekg-line" d="M0,30 L60,30 L80,30 L92,10 L104,50 L116,4 L128,30 L150,30 L600,30
+                                   L660,30 L680,10 L692,50 L704,4 L716,30 L738,30 L1200,30"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card" id="card">
+    <div class="badges">
+      <div class="badge">🚑</div>
+      <div class="badge">🌌</div>
+    </div>
+
+    <h1><span class="name">Poliana</span>, aceita sair comigo para tomar uma cervejinha e falar sobre o universo?</h1>
+    <p class="subtitle">Prometo: nenhuma emergência no plantão, só <b>estrelas</b>, boa conversa e uma cerveja bem geladinha 🍺✨</p>
+
+    <div class="buttons">
+      <button id="btnSim">Sim, bora! 🍻🌌</button>
+      <button id="btnNao">Não</button>
+    </div>
+
+    <p class="message" id="msg"></p>
+  </div>
+
+  <footer>feito com 💓 e um pouquinho de física quântica</footer>
+</div>
+
+<!-- CELEBRATION -->
+<div class="celebration" id="celebration">
+  <canvas id="confetti"></canvas>
+  <div class="membership">
+    <span class="plus-badge">PLANO PLUS +</span>
+    <h2>🎉 Parabéns! 🎉</h2>
+    <p>Você acaba de aderir ao <b>Plano Plus+</b>, com direito a boa companhia, cerveja bem geladinha e um papo bem viajado sobre o universo 🌌🍻</p>
+    <div class="card-id">
+      <span>TITULAR: <b>Poliana</b></span>
+      <span>CARGO: <b>Paramédica Estelar ⭐</b></span>
+      <span>STATUS: <b id="statusVital">apaixonante</b></span>
+      <span>VÁLIDO DESDE: <b id="issueDate"></b></span>
+    </div>
+    <button class="sound-toggle" id="soundToggle">🔊 tocar música</button>
+  </div>
+  <div class="yt-hidden">
+    <div id="ytPlayer"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* ============ STAR FIELD ============ */
+  const starsCanvas = document.getElementById('stars');
+  const sctx = starsCanvas.getContext('2d');
+  let stars = [];
+  function resizeStars(){
+    starsCanvas.width = innerWidth; starsCanvas.height = innerHeight;
+    const count = Math.min(140, Math.floor((innerWidth*innerHeight)/9000));
+    stars = Array.from({length: count}, ()=>({
+      x: Math.random()*innerWidth,
+      y: Math.random()*innerHeight,
+      r: Math.random()*1.4 + .3,
+      phase: Math.random()*Math.PI*2,
+      speed: Math.random()*.02 + .008
+    }));
+  }
+  function drawStars(t){
+    sctx.clearRect(0,0,innerWidth,innerHeight);
+    for(const s of stars){
+      const alpha = .35 + Math.abs(Math.sin(t*s.speed + s.phase)) * .65;
+      sctx.beginPath();
+      sctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      sctx.fillStyle = `rgba(244,240,255,${alpha})`;
+      sctx.fill();
+    }
+    requestAnimationFrame(drawStars);
+  }
+  resizeStars();
+  addEventListener('resize', resizeStars);
+  requestAnimationFrame(drawStars);
+
+  /* ============ VITALS / BPM ============ */
+  let bpm = 72;
+  const bpmEl = document.getElementById('bpm');
+  function bumpBpm(){
+    bpm = Math.min(180, bpm + Math.floor(Math.random()*7)+3);
+    bpmEl.textContent = bpm + ' BPM';
+  }
+
+  /* ============ DODGING "NÃO" BUTTON ============ */
+  const btnNao = document.getElementById('btnNao');
+  const buttonsBox = document.querySelector('.buttons');
+  const card = document.getElementById('card');
+  const msgEl = document.getElementById('msg');
+
+  const messages = [
+    'Não vou deixar você fazer isso 😤',
+    'A cerveja vai estar bem geladinha 🍺',
+    'Paraaa, eu sei que você quer 👀',
+    'Isso nem é uma emergência, relaxa 🚑',
+    'Seu batimento tá acelerando... é nervosismo ou tá gostando da ideia? 💓',
+    'Tudo bem, vou te dar mais uma chance de escolher de novo 😏',
+    'O universo já decidiu por você, aliás 🌌',
+    'Essa opção está temporariamente fora de órbita 🚀'
+  ];
+  let msgIndex = 0;
+  let dodgeCount = 0;
+
+  function showMessage(){
+    const text = messages[msgIndex % messages.length];
+    msgIndex++;
+    msgEl.textContent = text;
+    msgEl.classList.remove('show');
+    void msgEl.offsetWidth;
+    msgEl.classList.add('show');
+  }
+
+  function dodge(){
+    dodgeCount++;
+    bumpBpm();
+    showMessage();
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+
+    const boxW = buttonsBox.clientWidth;
+    const boxH = buttonsBox.clientHeight;
+    const btnW = btnNao.offsetWidth;
+    const btnH = btnNao.offsetHeight;
+
+    const maxLeft = Math.max(20, boxW - btnW - 20);
+    const maxTop = Math.max(56, boxH - btnH - 10);
+
+    const newLeftPx = 20 + Math.random() * maxLeft;
+    const newTop = 56 + Math.random() * (maxTop - 56);
+
+    btnNao.style.left = newLeftPx + (btnW/2) + 'px';
+    btnNao.style.top = newTop + 'px';
+    btnNao.style.transform = 'translateX(-50%)';
+  }
+
+  // Evade on touch/mouse BEFORE the tap lands
+  ['pointerdown','mouseenter','touchstart'].forEach(evt=>{
+    btnNao.addEventListener(evt, function(e){
+      e.preventDefault();
+      dodge();
+    }, {passive:false});
+  });
+  // Safety net in case a click still lands
+  btnNao.addEventListener('click', function(e){
+    e.preventDefault();
+    dodge();
+  });
+
+  /* ============ CONFETTI ============ */
+  const confettiCanvas = document.getElementById('confetti');
+  const cctx = confettiCanvas.getContext('2d');
+  let confettiPieces = [];
+  const colors = ['#ffd166','#ff5da2','#6ee7ff','#ff3b5c','#c084fc'];
+
+  function resizeConfetti(){
+    confettiCanvas.width = innerWidth;
+    confettiCanvas.height = innerHeight;
+  }
+  resizeConfetti();
+  addEventListener('resize', resizeConfetti);
+
+  function makeConfetti(n){
+    for(let i=0;i<n;i++){
+      confettiPieces.push({
+        x: Math.random()*innerWidth,
+        y: -20 - Math.random()*innerHeight*.5,
+        r: Math.random()*5+3,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        speedY: Math.random()*2.5+2,
+        speedX: (Math.random()-.5)*2.2,
+        rot: Math.random()*360,
+        rotSpeed: (Math.random()-.5)*10,
+        shape: Math.random() < .25 ? 'star' : 'rect'
+      });
+    }
+  }
+
+  function drawStarShape(ctx,x,y,r){
+    ctx.beginPath();
+    for(let i=0;i<5;i++){
+      const a = (Math.PI*2*i)/5 - Math.PI/2;
+      const xOuter = x + Math.cos(a)*r;
+      const yOuter = y + Math.sin(a)*r;
+      ctx.lineTo(xOuter,yOuter);
+      const a2 = a + Math.PI/5;
+      ctx.lineTo(x+Math.cos(a2)*r*.45, y+Math.sin(a2)*r*.45);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  let confettiRunning = false;
+  function confettiLoop(){
+    if(!confettiRunning) return;
+    cctx.clearRect(0,0,innerWidth,innerHeight);
+    let alive = false;
+    for(const p of confettiPieces){
+      p.x += p.speedX;
+      p.y += p.speedY;
+      p.rot += p.rotSpeed;
+      if(p.y < innerHeight + 20) alive = true;
+      cctx.save();
+      cctx.translate(p.x,p.y);
+      cctx.rotate(p.rot*Math.PI/180);
+      cctx.fillStyle = p.color;
+      if(p.shape === 'star'){
+        drawStarShape(cctx,0,0,p.r);
+      } else {
+        cctx.fillRect(-p.r, -p.r*.4, p.r*2, p.r*.8);
+      }
+      cctx.restore();
+    }
+    confettiPieces = confettiPieces.filter(p => p.y < innerHeight + 30);
+    if(confettiPieces.length){
+      requestAnimationFrame(confettiLoop);
+    } else {
+      confettiRunning = false;
+    }
+  }
+
+  function burstConfetti(){
+    makeConfetti(160);
+    if(!confettiRunning){
+      confettiRunning = true;
+      requestAnimationFrame(confettiLoop);
+    }
+    setTimeout(()=> makeConfetti(80), 500);
+    setTimeout(()=> makeConfetti(60), 1100);
+  }
+
+  /* ============ SIM -> CELEBRATION ============ */
+  const btnSim = document.getElementById('btnSim');
+  const celebration = document.getElementById('celebration');
+  const issueDate = document.getElementById('issueDate');
+  const soundToggle = document.getElementById('soundToggle');
+
+  let ytPlayer = null;
+  let ytReady = false;
+
+  function loadYouTubeAPI(){
+    const tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.body.appendChild(tag);
+  }
+
+  window.onYouTubeIframeAPIReady = function(){
+    ytPlayer = new YT.Player('ytPlayer', {
+      height: '1', width: '1', videoId: '-dy1uuJa-vw',
+      playerVars: { autoplay: 0, controls: 0, playsinline: 1 },
+      events: {
+        onReady: function(){
+          ytReady = true;
+          tryPlay();
+        }
+      }
+    });
+  };
+
+  function tryPlay(){
+    if(ytReady && ytPlayer && ytPlayer.playVideo){
+      try{
+        ytPlayer.playVideo();
+        soundToggle.textContent = '🔊 tocando... 🎶';
+      }catch(e){
+        soundToggle.textContent = '🔊 tocar música';
+      }
+    }
+  }
+
+  soundToggle.addEventListener('click', function(){
+    if(!ytReady){ return; }
+    const state = ytPlayer.getPlayerState();
+    if(state === 1){
+      ytPlayer.pauseVideo();
+      soundToggle.textContent = '🔇 música pausada';
+    } else {
+      ytPlayer.playVideo();
+      soundToggle.textContent = '🔊 tocando... 🎶';
+    }
+  });
+
+  function saveResponse(){
+    const data = {
+      titular: 'Poliana',
+      resposta: 'sim',
+      tentativasDeFuga: dodgeCount,
+      bpmFinal: bpm,
+      dataHora: new Date().toISOString()
+    };
+    try{
+      localStorage.setItem('convite-poliana', JSON.stringify(data));
+    }catch(e){ /* localStorage indisponível, tudo bem */ }
+    return data;
+  }
+
+  btnSim.addEventListener('click', function(){
+    saveResponse();
+    issueDate.textContent = new Date().toLocaleDateString('pt-BR');
+    celebration.classList.add('active');
+    burstConfetti();
+    loadYouTubeAPI();
+    setTimeout(tryPlay, 800);
+  });
+
+})();
+</script>
+</body>
+</html>
